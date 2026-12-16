@@ -2,52 +2,57 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Ultimate Cricket V5</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Cricket V6</title>
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;background:#071526;color:white;
- font-family:Arial;text-align:center
+ font-family:Arial,sans-serif;text-align:center
 }
-h1{color:#ffd700;margin:12px}
-#game{max-width:950px;margin:auto;position:relative}
+h1{color:#ffd700;margin:12px 0}
+#game{
+ width:96%;max-width:950px;margin:auto;
+ position:relative;
+}
 canvas{
- width:100%;display:block;border:3px solid #d5b45b;
- border-radius:12px;background:#142d48
+ display:block;width:100%;height:auto;
+ border:3px solid #d6b45c;border-radius:12px;
+ background:#142d48;
 }
 #hud{
- position:absolute;top:8px;left:8px;right:8px;
+ position:absolute;top:10px;left:10px;right:10px;
  display:flex;justify-content:space-between;
- flex-wrap:wrap;gap:5px;pointer-events:none
+ gap:5px;flex-wrap:wrap;pointer-events:none;
 }
 .stat{
- background:#071526dd;padding:7px;border-radius:7px;
- font-size:13px;font-weight:bold
+ background:#071526e8;padding:8px 10px;
+ border-radius:8px;font-size:13px;font-weight:bold;
 }
 #controls{
- position:absolute;bottom:10px;left:4px;right:4px;
- display:flex;justify-content:center;flex-wrap:wrap;gap:5px
+ position:absolute;bottom:12px;left:10px;right:10px;
+ display:flex;justify-content:center;gap:7px;
+ flex-wrap:wrap;
 }
 button,select{
- padding:10px 12px;border:0;border-radius:8px;
- background:#ffd700;color:#102033;font-weight:bold;
- cursor:pointer;font-size:13px
+ border:0;border-radius:9px;padding:11px 13px;
+ font-weight:bold;background:#ffd700;color:#102033;
+ cursor:pointer;font-size:13px;
 }
 button:disabled{opacity:.4}
 #message{
- position:absolute;top:44%;left:0;right:0;
+ position:absolute;top:45%;left:5%;right:5%;
  font-size:22px;font-weight:bold;
- text-shadow:2px 2px 5px black;
- pointer-events:none
+ color:white;text-shadow:2px 2px 5px black;
+ pointer-events:none;
 }
 #panel{
- max-width:950px;margin:12px auto;padding:12px;
- background:#142d48;border-radius:12px
+ width:96%;max-width:950px;margin:12px auto;
+ padding:12px;background:#142d48;border-radius:12px;
 }
-#panel button{margin:5px}
-#settings{margin:10px}
-#instructions{font-size:13px;color:#d7e5f4;padding:10px}
+#panel button,#panel select{margin:5px}
+#instructions{font-size:13px;color:#d7e5f4}
 </style>
 </head>
 <body>
@@ -55,43 +60,42 @@ button:disabled{opacity:.4}
 <h1>🏏 ULTIMATE CRICKET</h1>
 
 <div id="game">
-<canvas id="stadium" width="950" height="620"></canvas>
+ <canvas id="stadium" width="950" height="620"></canvas>
 
-<div id="hud">
- <div class="stat" id="teams">INDIA vs AUSTRALIA</div>
- <div class="stat" id="score">0/0</div>
- <div class="stat" id="overs">0.0 overs</div>
- <div class="stat" id="target">Target: -</div>
-</div>
+ <div id="hud">
+  <div class="stat" id="teams">INDIA vs OPPONENT</div>
+  <div class="stat" id="score">0/0</div>
+  <div class="stat" id="overs">0.0 overs</div>
+  <div class="stat" id="target">Target: -</div>
+ </div>
 
-<div id="message">WELCOME TO ULTIMATE CRICKET!</div>
+ <div id="message">WELCOME TO THE STADIUM!</div>
 
-<div id="controls">
- <button onclick="batShot('Defend')">🛡️ DEFEND</button>
- <button onclick="batShot('Drive')">🏏 DRIVE</button>
- <button onclick="batShot('Loft')">🚀 LOFT</button>
- <button onclick="batShot('Swing')">⚡ SWING</button>
- <button onclick="bowlBall()">🎯 BOWL</button>
-</div>
+ <div id="controls">
+  <button id="defend" onclick="bat('Defend')">🛡️ DEFEND</button>
+  <button id="drive" onclick="bat('Drive')">🏏 DRIVE</button>
+  <button id="loft" onclick="bat('Loft')">🚀 LOFT</button>
+  <button id="swing" onclick="bat('Swing')">⚡ SWING</button>
+  <button id="bowl" onclick="bowl()">🎯 BOWL</button>
+ </div>
 </div>
 
 <div id="panel">
- <div id="tossArea">
-  <h2>🪙 MATCH TOSS</h2>
+ <div id="tossPanel">
+  <h2>🪙 THE TOSS</h2>
   <p>India vs <span id="opponent">Australia</span></p>
-  <p>Choose Heads or Tails:</p>
-  <button onclick="doToss('Heads')">HEADS</button>
-  <button onclick="doToss('Tails')">TAILS</button>
-  <p id="tossResult">Waiting for toss...</p>
-  <div id="choiceArea" style="display:none">
-   <h3 id="winnerText"></h3>
-   <p>Choose what to do:</p>
-   <button onclick="chooseInnings('bat')">🏏 BAT FIRST</button>
-   <button onclick="chooseInnings('bowl')">🎯 BOWL FIRST</button>
+  <p>Choose Heads or Tails</p>
+  <button onclick="toss('Heads')">HEADS</button>
+  <button onclick="toss('Tails')">TAILS</button>
+  <p id="tossMessage">Waiting for the toss...</p>
+  <div id="tossChoice" hidden>
+   <p id="tossWinner"></p>
+   <button onclick="choose('bat')">🏏 BAT FIRST</button>
+   <button onclick="choose('bowl')">🎯 BOWL FIRST</button>
   </div>
  </div>
 
- <div id="settings">
+ <div>
   <select id="player">
    <option>MS Dhoni</option>
    <option>Virat Kohli</option>
@@ -108,10 +112,7 @@ button:disabled{opacity:.4}
   </select>
   <button onclick="newMatch()">🔄 NEW MATCH</button>
  </div>
-
- <div id="instructions">
-  Complete the toss first. Each innings has 3 overs and both teams get a turn to bat and bowl.
- </div>
+ <p id="instructions">Complete the toss to start your 3-over match.</p>
 </div>
 
 <script>
@@ -124,83 +125,73 @@ const countries=[
 ];
 
 let opponent="Australia";
-let tossDone=false;
-let tossWinner="";
-let userBatFirst=true;
-let innings=0;
-let battingTeam="India";
-let bowlingTeam=opponent;
-let runs=0,wickets=0,balls=0;
-let firstScore=0;
-let target=0;
-let matchStarted=false;
-let phase="ready";
-let ballX=475,ballY=280;
-let ballProgress=0;
+let tossDone=false,matchStarted=false,finished=false;
+let innings=0,battingTeam="India",bowlingTeam="Australia";
+let runs=0,wickets=0,balls=0,firstScore=0,target=0;
+let phase="ready",ballX=475,ballY=270,progress=0;
 let fielders=[];
-let waitingForShot=false;
 let messageTimer=0;
-let matchFinished=false;
-let deliveryLocked=false;
+let scheduled=null;
 
 function makeFielders(){
  fielders=[
- [475,110],[300,145],[650,145],
- [190,220],[760,220],[130,320],
- [820,320],[250,430],[700,430],
+ [475,105],[300,145],[650,145],
+ [190,220],[760,220],[125,320],
+ [825,320],[250,430],[700,430],
  [400,475],[550,475]
  ];
 }
 
 function circle(x,y,r,color){
- ctx.beginPath();
- ctx.arc(x,y,r,0,Math.PI*2);
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
  ctx.fillStyle=color;ctx.fill();
 }
 
 function person(x,y,color,s=1){
  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
- circle(0,-17,7,"#e9b88f");
+ circle(0,-17,7,"#e8b58c");
  ctx.fillStyle=color;ctx.fillRect(-7,-9,14,22);
  ctx.strokeStyle="#17202b";ctx.lineWidth=5;
  ctx.beginPath();
  ctx.moveTo(-3,12);ctx.lineTo(-7,25);
  ctx.moveTo(3,12);ctx.lineTo(8,25);
  ctx.stroke();
- ctx.strokeStyle=color;
+ ctx.strokeStyle=color;ctx.lineWidth=5;
  ctx.beginPath();
  ctx.moveTo(-5,-5);ctx.lineTo(-13,7);
  ctx.moveTo(5,-5);ctx.lineTo(13,7);
- ctx.stroke();ctx.restore();
+ ctx.stroke();
+ ctx.restore();
 }
 
-function drawStadium(){
- let night=document.getElementById("stadiumMode").value==="night";
+function stadium(){
+ const night=document.getElementById("stadiumMode").value==="night";
  ctx.fillStyle=night?"#081329":"#7bc9f5";
  ctx.fillRect(0,0,950,620);
 
+ // Stadium stands
  ctx.fillStyle=night?"#17233d":"#394c63";
  ctx.fillRect(0,35,950,125);
-
  for(let r=0;r<5;r++){
   ctx.fillStyle=r%2?"#34475d":"#52657a";
   ctx.fillRect(0,48+r*21,950,18);
  }
+ // Stable crowd
  for(let i=0;i<400;i++){
-  let x=(i*73)%950,y=50+(i*37)%100;
-  let colors=["#ffcf33","#f45b69","#eee","#45c6a4","#448aff"];
+  const x=(i*73)%950,y=50+(i*37)%100;
+  const colors=["#ffcf33","#f45b69","#eee","#45c6a4","#448aff"];
   circle(x,y,2,colors[i%5]);
  }
  if(night){
-  for(let x of [60,890]){
+  for(const x of [60,890]){
    ctx.fillStyle="#dcecff";ctx.fillRect(x-4,10,8,90);
    circle(x,10,12,"#fff4b0");
   }
  }
 
+ // Ground
  ctx.fillStyle="#247b42";
  ctx.beginPath();ctx.ellipse(475,365,430,205,0,0,Math.PI*2);ctx.fill();
-
  ctx.strokeStyle="#328e4d";ctx.lineWidth=24;
  for(let i=0;i<4;i++){
   ctx.beginPath();
@@ -210,264 +201,232 @@ function drawStadium(){
  ctx.strokeStyle="white";ctx.lineWidth=4;
  ctx.beginPath();ctx.ellipse(475,365,430,205,0,0,Math.PI*2);ctx.stroke();
 
+ // Pitch and wickets
  ctx.fillStyle="#c9a574";ctx.fillRect(435,220,80,270);
- ctx.strokeStyle="white";ctx.lineWidth=2;ctx.strokeRect(435,220,80,270);
- for(let y of [245,465]){
+ ctx.strokeStyle="white";ctx.lineWidth=2;
+ ctx.strokeRect(435,220,80,270);
+ for(const y of [245,465]){
   ctx.beginPath();ctx.moveTo(425,y);ctx.lineTo(525,y);ctx.stroke();
  }
- for(let y of [238,455]){
-  for(let x of [463,475,487]){
+ for(const y of [238,455]){
+  for(const x of [463,475,487]){
    ctx.fillStyle="white";ctx.fillRect(x,y,3,15);
   }
  }
  ctx.fillStyle="#071526";ctx.fillRect(330,165,290,30);
  ctx.fillStyle="#ffd700";ctx.font="bold 18px Arial";
- ctx.textAlign="center";ctx.fillText("ULTIMATE CRICKET STADIUM",475,187);
+ ctx.textAlign="center";
+ ctx.fillText("ULTIMATE CRICKET STADIUM",475,187);
 }
 
-function drawPlayers(){
- let bowlingColor=battingTeam==="India"?"#f4eeee":"#f4eeee";
- let battingColor="#ffd700";
+function draw(){
+ stadium();
 
- fielders.forEach(p=>person(p[0],p[1],bowlingColor,.85));
+ // Fielders
+ fielders.forEach(p=>person(p[0],p[1],"#f2f2f2",.85));
 
- // Bowler and batsman stay visible
+ // Bowler
  person(475,270,"#e63946",1.15);
- person(475,435,battingColor,1.25);
 
+ // Batsman
+ person(475,435,"#ffd700",1.25);
+
+ // Bat
  ctx.save();ctx.translate(493,423);
  ctx.rotate(phase==="shot"?-.9:.15);
- ctx.fillStyle="#d8a15b";ctx.fillRect(-3,-34,7,48);
+ ctx.fillStyle="#d8a15b";
+ ctx.fillRect(-3,-34,7,48);
  ctx.restore();
 
- if(phase==="bowling"||phase==="waiting"||phase==="shot"){
+ if(["bowling","waiting","shot"].includes(phase)){
   circle(ballX,ballY,7,"#e52d35");
  }
 }
 
-function draw(){
- drawStadium();drawPlayers();
+function say(text){
+ document.getElementById("message").textContent=text;
+ messageTimer=1800;
 }
 
-function updateHud(){
+function hud(){
  document.getElementById("teams").textContent=
   battingTeam+" batting | "+bowlingTeam+" bowling";
  document.getElementById("score").textContent=runs+"/"+wickets;
  document.getElementById("overs").textContent=
   Math.floor(balls/6)+"."+(balls%6)+" overs";
  document.getElementById("target").textContent=
-  innings===1?"Target: "+target:"Target: -";
+  innings===2?"Target: "+target:"Target: -";
 }
 
-function say(text){
- document.getElementById("message").textContent=text;
- messageTimer=1700;
+function controls(){
+ const isBatting=battingTeam==="India";
+ ["defend","drive","loft","swing"].forEach(id=>{
+  document.getElementById(id).hidden=!isBatting;
+ });
+ document.getElementById("bowl").hidden=isBatting;
+ document.getElementById("bowl").textContent="🎯 BOWL";
 }
 
 function newMatch(){
- clearTimeout(window.nextDelivery);
+ clearTimeout(scheduled);
  opponent=countries[Math.floor(Math.random()*countries.length)];
  document.getElementById("opponent").textContent=opponent;
- document.getElementById("tossResult").textContent="Waiting for toss...";
- document.getElementById("choiceArea").style.display="none";
- document.getElementById("tossArea").style.display="block";
-
- tossDone=false;matchStarted=false;matchFinished=false;
- innings=0;runs=0;wickets=0;balls=0;
- firstScore=0;target=0;phase="ready";
- battingTeam="India";bowlingTeam=opponent;
- fielders=makeFielders()||[];
- updateHud();draw();
+ document.getElementById("tossPanel").hidden=false;
+ document.getElementById("tossChoice").hidden=true;
+ document.getElementById("tossMessage").textContent="Waiting for the toss...";
+ document.getElementById("instructions").textContent="Complete the toss to start.";
+ tossDone=false;matchStarted=false;finished=false;
+ innings=0;runs=0;wickets=0;balls=0;firstScore=0;target=0;
+ battingTeam="India";bowlingTeam=opponent;phase="ready";
+ makeFielders();hud();controls();draw();
  say("NEW MATCH! TOSS TIME!");
 }
 
-function doToss(choice){
- if(tossDone)return;
+function toss(choice){
+ if(tossDone||matchStarted)return;
  tossDone=true;
-
- let result=Math.random()<.5?"Heads":"Tails";
- let indiaWon=choice===result;
-
- tossWinner=indiaWon?"India":opponent;
- document.getElementById("tossResult").textContent=
-  "The coin shows "+result+"! "+tossWinner+" wins the toss!";
-
+ const result=Math.random()<.5?"Heads":"Tails";
+ const indiaWon=choice===result;
+ const winner=indiaWon?"India":opponent;
+ document.getElementById("tossMessage").textContent=
+  "Coin: "+result+"! "+winner+" won the toss!";
  if(indiaWon){
-  document.getElementById("winnerText").textContent="India won the toss!";
-  document.getElementById("choiceArea").style.display="block";
+  document.getElementById("tossWinner").textContent="India won the toss! Choose:";
+  document.getElementById("tossChoice").hidden=false;
  }else{
-  document.getElementById("winnerText").textContent=
-   opponent+" won the toss!";
-  document.getElementById("choiceArea").style.display="none";
+  document.getElementById("tossWinner").textContent=opponent+" won the toss!";
   say(opponent+" won the toss!");
-  setTimeout(()=>{
-   if(!matchStarted)chooseInnings(Math.random()<.5?"bat":"bowl");
-  },1600);
+  scheduled=setTimeout(()=>{
+   if(!matchStarted)choose(Math.random()<.5?"bat":"bowl");
+  },1500);
  }
 }
 
-function chooseInnings(choice){
+function choose(choice){
  if(matchStarted)return;
  matchStarted=true;
- document.getElementById("tossArea").style.display="none";
-
- userBatFirst=choice==="bat";
- if(userBatFirst){
-  battingTeam="India";bowlingTeam=opponent;
- }else{
-  battingTeam=opponent;bowlingTeam="India";
- }
+ document.getElementById("tossPanel").hidden=true;
+ battingTeam=choice==="bat"?"India":opponent;
+ bowlingTeam=battingTeam==="India"?opponent:"India";
  innings=1;runs=0;wickets=0;balls=0;
- makeFielders();updateHud();
+ hud();controls();makeFielders();
  say(battingTeam+" batting first!");
- setTimeout(nextBall,1800);
+ scheduled=setTimeout(nextBall,1500);
 }
 
 function nextBall(){
- if(!matchStarted||matchFinished)return;
- if(balls>=18||wickets>=3){
-  endInnings();return;
+ if(!matchStarted||finished)return;
+ if(balls>=18||wickets>=3){endInnings();return;}
+ phase="ready";ballX=475;ballY=270;
+ hud();controls();draw();
+ if(battingTeam==="India"){
+  say("BOWLER IS READY! WAIT FOR THE BALL!");
+ }else{
+  say("PRESS BOWL TO DELIVER!");
  }
- phase="ready";
- deliveryLocked=false;
- say(battingTeam+" - get ready!");
- draw();
 }
 
-function bowlBall(){
- if(!matchStarted||matchFinished||phase!=="ready"||
-    battingTeam==="India"||deliveryLocked)return;
-
- deliveryLocked=true;
- phase="bowling";ballProgress=0;
- ballX=475;ballY=270;
+function bowl(){
+ if(!matchStarted||finished||battingTeam==="India"||
+ phase!=="ready")return;
+ phase="bowling";progress=0;ballX=475;ballY=270;
  say("BOWLER RUNS IN!");
  draw();
 }
 
-function batShot(type){
- if(!matchStarted||matchFinished||phase!=="waiting"||
-    battingTeam!=="India"||deliveryLocked)return;
- deliveryLocked=true;
- resolveBall(type);
-}
+function bat(type){
+ if(!matchStarted||finished||battingTeam!=="India"||
+ phase!=="waiting")return;
 
-function resolveBall(type){
  let chance=Math.random();
  let result=0;
- let difficulty=document.getElementById("difficulty").value;
- let bonus=difficulty==="easy"?.12:difficulty==="hard"?-.10:0;
+ const difficulty=document.getElementById("difficulty").value;
+ const bonus=difficulty==="easy"?.12:difficulty==="hard"?-.10:0;
 
  if(type==="Defend"){
   result=chance<.62+bonus?0:chance<.91+bonus?1:-1;
  }else if(type==="Drive"){
-  result=chance<.18?0:chance<.50+bonus?1:chance<.78+bonus?4:chance<.93?2:-1;
+  result=chance<.18?0:chance<.50+bonus?1:
+         chance<.78+bonus?4:chance<.93?2:-1;
  }else if(type==="Loft"){
-  result=chance<.28+bonus?6:chance<.55+bonus?4:chance<.84?1:-1;
+  result=chance<.28+bonus?6:chance<.55+bonus?4:
+         chance<.84?1:-1;
  }else{
-  result=chance<.25?0:chance<.52+bonus?1:chance<.77+bonus?4:chance<.91?6:-1;
+  result=chance<.25?0:chance<.52+bonus?1:
+         chance<.77+bonus?4:chance<.91?6:-1;
  }
-
- recordResult(result);
+ resultBall(result);
 }
 
-function recordResult(result){
- balls++;
- phase="shot";
+function resultBall(result){
+ balls++;phase="shot";
+ if(result===-1){wickets++;say("❌ OUT!");}
+ else if(result===6){runs+=6;say("🚀 SIX!");}
+ else if(result===4){runs+=4;say("🏏 FOUR!");}
+ else if(result===0){say("DOT BALL!");}
+ else{runs+=result;say(result+" RUNS!");}
 
- if(result===-1){
-  wickets++;say("OUT! WICKET!");
- }else if(result===6){
-  runs+=6;say("SIX! AMAZING SHOT!");
- }else if(result===4){
-  runs+=4;say("FOUR! BEAUTIFUL!");
- }else if(result===0){
-  say("DOT BALL!");
- }else{
-  runs+=result;say(result+" RUNS!");
+ if(result>0){
+  fielders.forEach((p,i)=>p[0]+=(i%2===0?10:-10));
  }
+ hud();draw();
 
- fielders.forEach((p,i)=>{
-  if(result>0){
-   p[0]+=(i%2===0?10:-10);
-  }
- });
- updateHud();draw();
-
- setTimeout(()=>{
-  if(!matchStarted||matchFinished)return;
+ scheduled=setTimeout(()=>{
+  if(!matchStarted||finished)return;
   makeFielders();
-  if(innings===2&&runs>=target){
-   finishMatch();return;
-  }
-  if(balls>=18||wickets>=3){
-   endInnings();return;
-  }
+  if(innings===2&&runs>=target){finish();return;}
+  if(balls>=18||wickets>=3){endInnings();return;}
   nextBall();
- },1300);
+ },1200);
 }
 
 function endInnings(){
  if(innings===1){
-  firstScore=runs;
-  target=firstScore+1;
-  innings=2;
-  runs=0;wickets=0;balls=0;
-
-  battingTeam=battingTeam==="India"?opponent:"India";
-  bowlingTeam=battingTeam==="India"?opponent:"India";
-  // The teams swap batting and bowling roles.
-  if(battingTeam==="India")bowlingTeam=opponent;
-  else bowlingTeam="India";
-
-  makeFielders();updateHud();
+  firstScore=runs;target=firstScore+1;
+  innings=2;runs=0;wickets=0;balls=0;
+  const oldBatting=battingTeam;
+  battingTeam=bowlingTeam;
+  bowlingTeam=oldBatting;
+  phase="ready";makeFielders();
+  hud();controls();draw();
   say("INNINGS BREAK! TARGET: "+target);
-  setTimeout(nextBall,2200);
- }else{
-  finishMatch();
- }
+  scheduled=setTimeout(nextBall,2000);
+ }else finish();
 }
 
-function finishMatch(){
- matchFinished=true;matchStarted=false;
- phase="ready";
- let winner;
- if(runs>=target)winner=battingTeam;
- else if(runs===firstScore)winner="Match Tied";
- else winner=bowlingTeam;
-
- say(winner==="Match Tied"?"MATCH TIED!":winner+" WINS THE MATCH!");
+function finish(){
+ finished=true;matchStarted=false;phase="ready";
+ const winner=runs>=target?battingTeam:
+              runs===firstScore?"Match tied":bowlingTeam;
+ say(winner==="Match tied"?"MATCH TIED!":winner+" WINS!");
  document.getElementById("instructions").textContent=
   "FINAL RESULT: "+winner+" | First innings: "+firstScore+
   " | Second innings: "+runs;
  draw();
 }
 
-function loop(time){
- if(matchStarted&&!matchFinished){
-  if(phase==="bowling"){
-   ballProgress+=.025;
-   ballY=270+ballProgress*160;
-   if(ballProgress>=1){
-    phase="waiting";
-    if(battingTeam==="India")say("CHOOSE YOUR SHOT!");
-    else say("PRESS BOWL TO DELIVER!");
-   }
-  }
-  if(messageTimer>0){
-   messageTimer-=16;
-   if(messageTimer<=0)
-    document.getElementById("message").textContent="";
+function animate(){
+ if(matchStarted&&!finished&&phase==="bowling"){
+  progress+=.025;
+  ballY=270+progress*160;
+  if(progress>=1){
+   phase="waiting";
+   if(battingTeam==="India")say("CHOOSE YOUR SHOT!");
+   else say("BALL DELIVERED! PRESS BOWL FOR NEXT BALL.");
   }
  }
+ if(messageTimer>0){
+  messageTimer-=16;
+  if(messageTimer<=0)
+   document.getElementById("message").textContent="";
+ }
  draw();
- requestAnimationFrame(loop);
+ requestAnimationFrame(animate);
 }
 
 makeFielders();
-updateHud();
-draw();
-requestAnimationFrame(loop);
+hud();controls();draw();
+requestAnimationFrame(animate);
 </script>
 </body>
 </html>
