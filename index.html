@@ -1,413 +1,665 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Ultimate Cricket</title>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Cricket V4</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #082b20;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#071d16;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
 }
-header {
-  background: #064d32;
-  padding: 16px;
-  border-bottom: 3px solid gold;
+header{
+ background:#07532e;
+ padding:15px;
+ border-bottom:4px solid gold;
 }
-h1 { color: gold; margin: 5px; }
-.panel {
-  background: #124b36;
-  margin: 12px auto;
-  padding: 14px;
-  border-radius: 14px;
-  max-width: 650px;
+h1{color:gold;margin:5px;font-size:29px}
+.panel{
+ background:#123e2c;
+ max-width:950px;
+ width:95%;
+ margin:12px auto;
+ padding:14px;
+ border-radius:14px;
 }
-select, button {
-  padding: 12px;
-  margin: 5px;
-  border: 0;
-  border-radius: 9px;
-  font-size: 16px;
+select,button{
+ padding:12px;
+ margin:5px;
+ border:0;
+ border-radius:9px;
+ font-size:15px;
 }
-button {
-  background: gold;
-  color: #102b20;
-  font-weight: bold;
-  cursor: pointer;
+button{
+ background:gold;
+ color:#142c1e;
+ font-weight:bold;
+ cursor:pointer;
 }
-button:disabled {
-  opacity: 0.5;
+button:disabled{opacity:.4}
+.stats{
+ display:flex;
+ justify-content:space-around;
+ flex-wrap:wrap;
+ gap:10px;
 }
-.score {
-  display: flex;
-  justify-content: space-around;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 18px;
+.stats strong{
+ display:block;
+ font-size:25px;
+ color:gold;
 }
-.score strong {
-  color: gold;
-  font-size: 25px;
+#gameCanvas{
+ width:100%;
+ max-width:950px;
+ display:block;
+ margin:auto;
+ border:3px solid white;
+ border-radius:12px;
+ background:#176b32;
+ touch-action:manipulation;
 }
-#ground {
-  position: relative;
-  overflow: hidden;
-  height: 230px;
-  max-width: 650px;
-  margin: 12px auto;
-  border: 4px solid white;
-  border-radius: 12px;
-  background: linear-gradient(#278b42 0 35%, #17743a 35% 100%);
+#message{
+ color:gold;
+ font-size:25px;
+ font-weight:bold;
+ min-height:35px;
 }
-.pitch {
-  position: absolute;
-  width: 65%;
-  height: 75px;
-  background: #c5a16b;
-  left: 17%;
-  bottom: 45px;
-  border: 2px solid white;
+#result{min-height:25px}
+.controls{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
 }
-.player {
-  position: absolute;
-  bottom: 48px;
-  font-size: 48px;
-  z-index: 2;
+.controls button{min-width:95px}
+#hit{
+ background:#ff8c00;
+ color:white;
+ font-size:21px;
+ padding:16px 35px;
 }
-#batsman { left: 12%; }
-#bowler { right: 10%; }
-#ball {
-  position: absolute;
-  right: 17%;
-  bottom: 100px;
-  font-size: 25px;
-  display: none;
-  z-index: 4;
-}
-#message {
-  font-size: 25px;
-  color: gold;
-  font-weight: bold;
-  min-height: 35px;
-}
-#result {
-  color: white;
-  min-height: 25px;
-}
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.controls button { min-width: 95px; }
-#swing {
-  background: #ff8c00;
-  color: white;
-  font-size: 21px;
-  padding: 16px 35px;
-}
-@keyframes hit {
-  0% { transform: rotate(0); }
-  50% { transform: rotate(-35deg) scale(1.2); }
-  100% { transform: rotate(0); }
-}
-.hit { animation: hit 0.35s; }
-@keyframes celebration {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.35); }
-  100% { transform: scale(1); }
-}
-.celebrate { animation: celebration 0.5s; }
+.small{font-size:13px;color:#c8dfd0}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>🏏 ULTIMATE CRICKET</h1>
-<p>Become the Cricket Champion!</p>
+<h1>🏏 ULTIMATE CRICKET V4</h1>
+<p>THE FULL STADIUM EXPERIENCE</p>
 </header>
 
 <div class="panel">
-<h2>👤 Choose Your Player</h2>
+<h2>🎮 MATCH SETTINGS</h2>
+
 <select id="player">
-<option value="MS Dhoni">MS Dhoni</option>
-<option value="Virat Kohli">Virat Kohli</option>
-<option value="Rohit Sharma">Rohit Sharma</option>
+<option>MS Dhoni</option>
+<option>Virat Kohli</option>
+<option>Rohit Sharma</option>
 </select>
 
-<h2>⚡ Bowling Speed</h2>
-<select id="speed">
-<option value="1900">Easy</option>
-<option value="1400" selected>Medium</option>
-<option value="950">Fast</option>
+<select id="difficulty">
+<option value="easy">Easy Bowling</option>
+<option value="medium" selected>Medium Bowling</option>
+<option value="hard">Fast Bowling</option>
 </select>
-</div>
 
-<div class="panel score">
-<div>RUNS<br><strong id="runs">0</strong></div>
-<div>WICKETS<br><strong id="wickets">0</strong></div>
-<div>OVERS<br><strong id="overs">0.0</strong></div>
-</div>
+<select id="stadium">
+<option value="day">Day Stadium</option>
+<option value="night">Night Stadium</option>
+</select>
 
-<div id="ground">
-<div class="pitch"></div>
-<div class="player" id="batsman">🏏</div>
-<div class="player" id="bowler">🏃</div>
-<div id="ball">🔴</div>
-</div>
-
-<div id="message">Ready to play?</div>
-<div id="result">Choose your player and start!</div>
-
-<div class="panel">
-<h2>🎯 Choose Your Shot</h2>
-<div class="controls">
-<button onclick="chooseShot('Defend')">🛡️ Defend</button>
-<button onclick="chooseShot('Drive')">🏏 Drive</button>
-<button onclick="chooseShot('Loft')">🚀 Loft</button>
-</div>
 <br>
 <button id="start" onclick="startGame()">▶ START MATCH</button>
-<button id="swing" onclick="swing()" disabled>SWING BAT!</button>
+</div>
+
+<div class="panel stats">
+<div>RUNS<strong id="runs">0</strong></div>
+<div>WICKETS<strong id="wickets">0</strong></div>
+<div>OVERS<strong id="overs">0.0</strong></div>
+<div>PLAYER<strong id="playerName">Dhoni</strong></div>
+</div>
+
+<div class="panel">
+<h2>🏟️ THE CRICKET STADIUM</h2>
+<canvas id="gameCanvas" width="900" height="600"></canvas>
+</div>
+
+<div id="message">WELCOME TO THE STADIUM!</div>
+<div id="result">Select your player and start the match.</div>
+
+<div class="panel">
+<h2>🏏 BATTING CONTROLS</h2>
+
+<div class="controls">
+<button onclick="chooseShot('Defend')">🛡️ DEFEND</button>
+<button onclick="chooseShot('Drive')">🏏 DRIVE</button>
+<button onclick="chooseShot('Loft')">🚀 LOFT</button>
+</div>
+
 <br>
-<button onclick="restartGame()">🔄 Restart Match</button>
+<button id="hit" onclick="hitBall()" disabled>SWING BAT!</button>
+
+<p class="small">Watch the bowler. Time your swing when the ball reaches you!</p>
 </div>
 
 <script>
-let runs = 0;
-let wickets = 0;
-let balls = 0;
-let shot = "Drive";
-let active = false;
-let gameStarted = false;
-let ballPosition = 0;
-let animation = null;
-let lastTime = 0;
-let duration = 1400;
-let ballTimer = null;
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
 
-const ball = document.getElementById("ball");
-const message = document.getElementById("message");
-const result = document.getElementById("result");
-const swingButton = document.getElementById("swing");
-const batsman = document.getElementById("batsman");
+const $=id=>document.getElementById(id);
 
-function sound(frequency, time) {
-  try {
-    const audio = new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audio.createOscillator();
-    const gain = audio.createGain();
-    oscillator.frequency.value = frequency;
-    oscillator.connect(gain);
-    gain.connect(audio.destination);
-    oscillator.start();
-    gain.gain.setValueAtTime(0.12, audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001, audio.currentTime + time
-    );
-    oscillator.stop(audio.currentTime + time);
-  } catch(e) {}
+let runs=0;
+let wickets=0;
+let balls=0;
+let shot="Drive";
+let playing=false;
+let active=false;
+let phase="ready";
+let ballProgress=0;
+let ballStart=0;
+let duration=1500;
+let animation=null;
+let timer=null;
+let ballX=450;
+let ballY=260;
+let shotX=450;
+let shotY=260;
+let shotProgress=0;
+let shotTarget=null;
+let lastResult="";
+let bowlerStep=0;
+let crowdLights=[];
+let fielders=[];
+
+const fielderPositions=[
+ [450,105],[270,125],[630,125],
+ [145,205],[755,205],
+ [240,315],[660,315],
+ [340,365],[560,365],
+ [400,420],[500,420]
+];
+
+function setupFielders(){
+ fielders=fielderPositions.map((p,i)=>({
+  x:p[0],y:p[1],
+  homeX:p[0],homeY:p[1],
+  moving:false,
+  number:i+1
+ }));
 }
 
-function chooseShot(choice) {
-  shot = choice;
-  message.innerText = choice + " shot selected!";
+function drawStadium(){
+ let night=$("stadium").value==="night";
+
+ // Sky
+ let sky=ctx.createLinearGradient(0,0,0,200);
+ if(night){
+  sky.addColorStop(0,"#07132f");
+  sky.addColorStop(1,"#344c78");
+ }else{
+  sky.addColorStop(0,"#61b4dc");
+  sky.addColorStop(1,"#b7d9ed");
+ }
+ ctx.fillStyle=sky;
+ ctx.fillRect(0,0,900,600);
+
+ // Stadium stands
+ ctx.fillStyle="#444b55";
+ ctx.beginPath();
+ ctx.ellipse(450,275,430,230,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#8b929b";
+ ctx.beginPath();
+ ctx.ellipse(450,275,410,215,0,0,Math.PI*2);
+ ctx.fill();
+
+ // Crowd seating sections
+ for(let row=0;row<5;row++){
+  ctx.beginPath();
+  ctx.ellipse(450,275,390-row*16,195-row*12,0,0,Math.PI*2);
+  ctx.strokeStyle=row%2===0?"#263d4c":"#b2b6bd";
+  ctx.lineWidth=9;
+  ctx.stroke();
+ }
+
+ // Crowd dots
+ for(let i=0;i<850;i++){
+  let angle=Math.random()*Math.PI*2;
+  let radius=190+Math.random()*190;
+  let x=450+Math.cos(angle)*radius;
+  let y=275+Math.sin(angle)*radius*.52;
+  if(y<70||y>455)continue;
+  ctx.fillStyle=["#f3d45a","#e4e4e4","#e54d4d","#315dbb","#3bc5a0"][i%5];
+  ctx.fillRect(x,y,3,3);
+ }
+
+ // Floodlights
+ for(let x of [55,845]){
+  ctx.fillStyle="#d9e1e8";
+  ctx.fillRect(x-4,40,8,100);
+  ctx.fillStyle=night?"#fff8c9":"#fff";
+  ctx.beginPath();
+  ctx.arc(x,38,13,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // Ground
+ ctx.fillStyle="#21813a";
+ ctx.beginPath();
+ ctx.ellipse(450,320,350,230,0,0,Math.PI*2);
+ ctx.fill();
+
+ // Grass stripes
+ for(let i=0;i<7;i++){
+  ctx.fillStyle=i%2===0?"#2d9445":"#237d39";
+  ctx.beginPath();
+  ctx.ellipse(450,320,330-i*24,213-i*16,0,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ // Boundary rope
+ ctx.beginPath();
+ ctx.ellipse(450,320,335,218,0,0,Math.PI*2);
+ ctx.strokeStyle="white";
+ ctx.lineWidth=4;
+ ctx.stroke();
+
+ // Pitch
+ ctx.fillStyle="#c7a576";
+ ctx.fillRect(407,190,86,260);
+
+ // Pitch lines
+ ctx.strokeStyle="white";
+ ctx.lineWidth=3;
+ ctx.strokeRect(414,205,72,22);
+ ctx.strokeRect(414,413,72,22);
+
+ // Pitch stumps
+ drawStumps(450,220);
+ drawStumps(450,421);
+
+ // Ground decorations
+ ctx.fillStyle="#e7d18b";
+ ctx.font="bold 15px Arial";
+ ctx.fillText("ULTIMATE CRICKET",365,65);
 }
 
-function startGame() {
-  if (gameStarted) return;
-  gameStarted = true;
-  document.getElementById("start").disabled = true;
-  document.getElementById("player").disabled = true;
-  document.getElementById("speed").disabled = true;
-  message.innerText =
-    "🏏 " + document.getElementById("player").value + " is batting!";
-  result.innerText = "Get ready for the first ball!";
-  nextBall();
+function drawStumps(x,y){
+ ctx.fillStyle="white";
+ for(let i=-1;i<=1;i++){
+  ctx.fillRect(x+i*8-2,y,4,19);
+ }
+ ctx.fillRect(x-12,y,24,3);
 }
 
-function nextBall() {
-  if (balls >= 6 || wickets >= 3) {
-    finishGame();
-    return;
+function drawPlayer(x,y,emoji,number){
+ // Shadow
+ ctx.fillStyle="rgba(0,0,0,.25)";
+ ctx.beginPath();
+ ctx.ellipse(x,y+10,13,5,0,0,Math.PI*2);
+ ctx.fill();
+
+ // Player body
+ ctx.fillStyle="#e5e5e5";
+ ctx.beginPath();
+ ctx.arc(x,y-18,8,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#1471c6";
+ ctx.fillRect(x-8,y-10,16,19);
+
+ ctx.strokeStyle="#e8c29b";
+ ctx.lineWidth=4;
+ ctx.beginPath();
+ ctx.moveTo(x-5,y+8);
+ ctx.lineTo(x-8,y+17);
+ ctx.moveTo(x+5,y+8);
+ ctx.lineTo(x+8,y+17);
+ ctx.stroke();
+
+ ctx.fillStyle="white";
+ ctx.font="bold 10px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(number,x,y+3);
+ ctx.textAlign="left";
+}
+
+function drawBatsman(){
+ drawPlayer(450,450,"", "B");
+ ctx.strokeStyle="#f0d3a1";
+ ctx.lineWidth=6;
+ ctx.beginPath();
+ ctx.moveTo(463,440);
+ ctx.lineTo(475,410);
+ ctx.stroke();
+
+ ctx.fillStyle="white";
+ ctx.font="bold 13px Arial";
+ ctx.fillText($("player").value,477,455);
+}
+
+function drawBowler(){
+ let x=450;
+ let y=180+bowlerStep;
+ drawPlayer(x,y,"","P");
+ ctx.strokeStyle="#f4c99e";
+ ctx.lineWidth=5;
+ ctx.beginPath();
+ ctx.moveTo(x+5,y-8);
+ ctx.lineTo(x+20,y-24);
+ ctx.stroke();
+}
+
+function drawBall(){
+ ctx.fillStyle="#e51f38";
+ ctx.beginPath();
+ ctx.arc(ballX,ballY,7,0,Math.PI*2);
+ ctx.fill();
+ ctx.strokeStyle="white";
+ ctx.lineWidth=1;
+ ctx.beginPath();
+ ctx.moveTo(ballX-4,ballY-4);
+ ctx.lineTo(ballX+4,ballY+4);
+ ctx.stroke();
+}
+
+function draw(){
+ drawStadium();
+
+ // Fielders
+ fielders.forEach((f,i)=>{
+  drawPlayer(f.x,f.y,"",String(i+1));
+ });
+
+ drawBowler();
+ drawBatsman();
+
+ if(phase==="bowling"||phase==="shot"){
+  drawBall();
+ }
+
+ // Ball result label
+ if(phase==="result"){
+  ctx.fillStyle="rgba(0,0,0,.55)";
+  ctx.fillRect(300,245,300,75);
+  ctx.fillStyle="gold";
+  ctx.font="bold 32px Arial";
+  ctx.textAlign="center";
+  ctx.fillText(lastResult,450,293);
+  ctx.textAlign="left";
+ }
+
+ // Ground label
+ ctx.fillStyle="white";
+ ctx.font="bold 12px Arial";
+ ctx.fillText("FIELDING TEAM",390,115);
+}
+
+function loop(time){
+ if(!playing)return;
+
+ if(phase==="bowling"){
+  let p=Math.min((time-ballStart)/duration,1);
+  ballProgress=p;
+  ballX=450;
+  ballY=235+p*190;
+  bowlerStep=Math.sin(p*Math.PI)*10;
+
+  if(p>=1){
+   missBall();
   }
+ }
 
-  clearTimeout(ballTimer);
-  active = true;
-  ballPosition = 0;
-  lastTime = 0;
-  duration = Number(document.getElementById("speed").value);
-  ball.style.display = "block";
-  ball.style.right = "17%";
-  swingButton.disabled = false;
-  message.innerText = "BOWLER RUNS IN...";
-  result.innerText = "Watch the ball and time your shot!";
+ if(phase==="shot"){
+  shotProgress+=.025;
+  ballX+=shotTarget.dx;
+  ballY+=shotTarget.dy;
+  fielders.forEach(f=>{
+   if(f.moving){
+    f.x+=(f.homeX-f.x)*.025;
+    f.y+=(f.homeY-f.y)*.025;
+   }
+  });
 
-  animation = requestAnimationFrame(moveBall);
-}
-
-function moveBall(time) {
-  if (!active) return;
-  if (!lastTime) lastTime = time;
-
-  ballPosition = Math.min((time - lastTime) / duration, 1);
-
-  const right = 17 + ballPosition * 61;
-  ball.style.right = right + "%";
-
-  if (ballPosition >= 1) {
-    missBall();
-    return;
+  if(shotProgress>1){
+   phase="result";
+   draw();
   }
+ }
 
-  animation = requestAnimationFrame(moveBall);
+ draw();
+ animation=requestAnimationFrame(loop);
 }
 
-function swing() {
-  if (!active) return;
+function chooseShot(s){
+ shot=s;
+ $("message").innerText=s+" SHOT SELECTED!";
+}
 
-  active = false;
-  cancelAnimationFrame(animation);
-  swingButton.disabled = true;
+function startGame(){
+ if(playing)return;
 
-  batsman.classList.remove("hit");
-  void batsman.offsetWidth;
-  batsman.classList.add("hit");
+ clearTimeout(timer);
+ cancelAnimationFrame(animation);
 
-  const timing = ballPosition;
-  let score = 0;
-  let outcome = "";
+ runs=0;
+ wickets=0;
+ balls=0;
+ updateScore();
 
-  if (timing < 0.68) {
-    if (shot === "Defend") {
-      score = Math.random() < 0.5 ? 1 : 0;
-    } else {
-      score = 0;
-    }
-    outcome = "Too early!";
-  } else if (timing > 0.94) {
-    score = 0;
-    outcome = "Too late!";
-  } else {
-    const quality = Math.random();
+ playing=true;
+ phase="ready";
+ $("start").disabled=true;
+ $("player").disabled=true;
+ $("difficulty").disabled=true;
+ $("stadium").disabled=true;
+ $("playerName").innerText=$("player").value;
 
-    if (shot === "Defend") {
-      score = quality < 0.65 ? 1 : 0;
-    } else if (shot === "Drive") {
-      score = quality < 0.15 ? 6 :
-              quality < 0.55 ? 4 :
-              quality < 0.85 ? 2 : 1;
-    } else {
-      score = quality < 0.35 ? 6 :
-              quality < 0.65 ? 4 :
-              quality < 0.85 ? 2 : 0;
-    }
+ setupFielders();
 
-    outcome = score === 6 ? "SIX!!! 🚀" :
-              score === 4 ? "FOUR!!! 🔥" :
-              score + " RUN(S)!";
+ $("message").innerText=$("player").value+" IS READY!";
+ $("result").innerText="The bowler is getting ready.";
+
+ animation=requestAnimationFrame(loop);
+ timer=setTimeout(nextBall,1200);
+}
+
+function nextBall(){
+ if(!playing)return;
+
+ if(balls>=6||wickets>=3){
+  finishGame();
+  return;
+ }
+
+ phase="bowling";
+ active=true;
+ ballStart=performance.now();
+ ballProgress=0;
+ bowlerStep=0;
+
+ let difficulty=$("difficulty").value;
+ duration=difficulty==="easy"?2200:
+          difficulty==="hard"?1100:1550;
+
+ ballX=450;
+ ballY=235;
+
+ $("hit").disabled=false;
+ $("message").innerText="🏃 BOWLER IS RUNNING IN!";
+ $("result").innerText="Get ready to play your shot!";
+}
+
+function hitBall(){
+ if(!playing||phase!=="bowling")return;
+
+ active=false;
+ $("hit").disabled=true;
+
+ let timing=ballProgress;
+ let score=0;
+ let out=false;
+
+ if(timing<.42||timing>.94){
+  out=Math.random()<.35;
+ }else{
+  let quality=Math.random();
+  if(shot==="Defend"){
+   score=quality<.7?1:0;
+  }else if(shot==="Drive"){
+   score=quality<.2?6:
+         quality<.6?4:
+         quality<.85?2:1;
+  }else{
+   score=quality<.4?6:
+         quality<.72?4:
+         quality<.9?2:0;
   }
+  out=score===0&&Math.random()<.12;
+ }
 
-  if (score === 0 && Math.random() < 0.18) {
-    wickets++;
-    outcome = "OUT! ❌";
-    sound(180, 0.4);
-  } else {
-    runs += score;
-    sound(score >= 4 ? 700 : 420, 0.25);
-  }
+ if(out){
+  wickets++;
+  lastResult="WICKET!";
+  $("message").innerText="❌ WICKET!";
+ }else{
+  runs+=score;
+  lastResult=score===6?"SIX!!! 🚀":
+             score===4?"FOUR!!! 🔥":
+             score+" RUNS";
+  $("message").innerText=lastResult;
+ }
 
-  balls++;
-  updateScore();
-  showOutcome(outcome);
+ balls++;
+ updateScore();
+
+ // Fielders react to the shot
+ fielders.forEach(f=>{
+  f.moving=true;
+  let angle=Math.random()*Math.PI*2;
+  f.x+=Math.cos(angle)*35;
+  f.y+=Math.sin(angle)*25;
+ });
+
+ // Ball travels across the field
+ phase="shot";
+ shotProgress=0;
+
+ let direction=shot==="Loft"?-1:1;
+ let angle=(Math.random()-.5)*2;
+ shotTarget={
+  dx:angle*9,
+  dy:direction*(shot==="Loft"?-9:5)
+ };
+
+ ballX=450;
+ ballY=420;
+
+ $("result").innerText="The fielders are chasing the ball!";
+ draw();
+ timer=setTimeout(afterShot,1700);
 }
 
-function missBall() {
-  active = false;
-  cancelAnimationFrame(animation);
-  swingButton.disabled = true;
-  balls++;
+function afterShot(){
+ if(!playing)return;
 
-  if (Math.random() < 0.25) {
-    wickets++;
-    message.innerText = "OUT! ❌";
-    sound(180, 0.4);
-  } else {
-    message.innerText = "DOT BALL!";
-    sound(250, 0.2);
-  }
+ fielders.forEach(f=>{
+  f.x=f.homeX;
+  f.y=f.homeY;
+  f.moving=false;
+ });
 
-  updateScore();
-  showOutcome("Next ball coming...");
+ if(balls>=6||wickets>=3){
+  finishGame();
+  return;
+ }
+
+ phase="ready";
+ $("result").innerText="Next delivery coming...";
+ timer=setTimeout(nextBall,900);
 }
 
-function showOutcome(text) {
-  ball.style.display = "none";
-  message.innerText = text;
-  result.innerText = "Ball " + balls + " of 6";
+function missBall(){
+ if(phase!=="bowling")return;
 
-  if (text.includes("SIX") || text.includes("FOUR")) {
-    message.classList.remove("celebrate");
-    void message.offsetWidth;
-    message.classList.add("celebrate");
-  }
+ active=false;
+ $("hit").disabled=true;
+ balls++;
 
-  ballTimer = setTimeout(() => {
-    if (balls >= 6 || wickets >= 3) {
-      finishGame();
-    } else {
-      nextBall();
-    }
-  }, 1600);
+ if(Math.random()<.2){
+  wickets++;
+  lastResult="OUT!";
+  $("message").innerText="WICKET!";
+ }else{
+  lastResult="DOT BALL";
+  $("message").innerText="DOT BALL!";
+ }
+
+ updateScore();
+ phase="result";
+ timer=setTimeout(afterShot,1300);
 }
 
-function updateScore() {
-  document.getElementById("runs").innerText = runs;
-  document.getElementById("wickets").innerText = wickets;
-  document.getElementById("overs").innerText =
-    Math.floor(balls / 6) + "." + (balls % 6);
+function updateScore(){
+ $("runs").innerText=runs;
+ $("wickets").innerText=wickets;
+ $("overs").innerText=Math.floor(balls/6)+"."+(balls%6);
 }
 
-function finishGame() {
-  active = false;
-  clearTimeout(ballTimer);
-  cancelAnimationFrame(animation);
-  ball.style.display = "none";
-  swingButton.disabled = true;
-  message.innerText = "🏆 INNINGS COMPLETE!";
-  result.innerText =
-    document.getElementById("player").value +
-    " scored " + runs + " runs in " +
-    balls + " balls!";
+function finishGame(){
+ playing=false;
+ active=false;
+ clearTimeout(timer);
+ cancelAnimationFrame(animation);
 
-  document.getElementById("start").disabled = false;
-  document.getElementById("start").innerText = "PLAY AGAIN";
+ phase="ready";
+ $("hit").disabled=true;
+ $("start").disabled=false;
+ $("start").innerText="PLAY AGAIN";
+
+ $("message").innerText="🏆 INNINGS COMPLETE!";
+ $("result").innerText=
+  $("player").value+" scored "+runs+
+  " runs in "+balls+" balls!";
+ 
+ $("player").disabled=false;
+ $("difficulty").disabled=false;
+ $("stadium").disabled=false;
+ draw();
 }
 
-function restartGame() {
-  clearTimeout(ballTimer);
-  cancelAnimationFrame(animation);
-  runs = 0;
-  wickets = 0;
-  balls = 0;
-  active = false;
-  gameStarted = false;
-
-  updateScore();
-  ball.style.display = "none";
-  swingButton.disabled = true;
-  document.getElementById("start").disabled = false;
-  document.getElementById("start").innerText = "▶ START MATCH";
-  document.getElementById("player").disabled = false;
-  document.getElementById("speed").disabled = false;
-  message.innerText = "Ready for another match?";
-  result.innerText = "Choose your player and start!";
+function resetGame(){
+ clearTimeout(timer);
+ cancelAnimationFrame(animation);
+ playing=false;
+ active=false;
+ phase="ready";
+ runs=0;wickets=0;balls=0;
+ updateScore();
+ $("hit").disabled=true;
+ $("start").disabled=false;
+ $("start").innerText="▶ START MATCH";
+ $("player").disabled=false;
+ $("difficulty").disabled=false;
+ $("stadium").disabled=false;
+ $("message").innerText="WELCOME TO THE STADIUM!";
+ $("result").innerText="Choose your player and start!";
+ setupFielders();
+ draw();
 }
+
+$("start").addEventListener("click",()=>{
+ $("playerName").innerText=$("player").value;
+});
+
+setupFielders();
+draw();
 </script>
 
 </body>
